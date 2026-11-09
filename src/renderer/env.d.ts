@@ -1,0 +1,8 @@
+export {}
+declare global {
+  interface Window {
+    vocabApi: {
+      getState: () => Promise<any>; updateSettings: (patch: any) => Promise<any>; review: (id: string, result: string) => Promise<any>; nextWord: (currentId?: string) => Promise<string>; toggleHidden: () => Promise<any>; togglePause: () => Promise<any>; toggleThrough: () => Promise<any>; importWords: () => Promise<any>; quit: () => Promise<void>; onState: (cb: (state: any) => void) => () => void; onCommand: (cb: (command: string) => void) => () => void
+    }
+  }
+}

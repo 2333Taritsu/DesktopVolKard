@@ -1,0 +1,29 @@
+{
+  "name": "desktop-vocab-card",
+  "version": "0.1.0",
+  "description": "A lightweight floating vocabulary card for Windows.",
+  "main": "out/main/index.js",
+  "author": "Desktop Vocab Card",
+  "license": "MIT",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "preview": "electron-vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "tsc src/main/scheduler.ts --target ES2022 --module commonjs --outDir .test-build --skipLibCheck && node --test tests"
+  },
+  "dependencies": {
+    "electron": "^32.2.7",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.7.4",
+    "@types/react": "^18.3.5",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.1",
+    "electron-vite": "^2.3.0",
+    "typescript": "^5.6.2",
+    "vite": "^5.4.8"
+  }
+}
