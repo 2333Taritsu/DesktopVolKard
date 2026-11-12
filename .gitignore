@@ -2,3 +2,4 @@ node_modules/
 out/
 .test-build/
 dist/
+artifacts/

@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "module": "CommonJS", "moduleResolution": "Node", "rootDir": ".", "outDir": ".test-build" },
+  "include": ["src/main/scheduler.ts", "src/main/importer.ts", "src/main/notebook.ts", "src/main/hotkeys.ts"]
+}

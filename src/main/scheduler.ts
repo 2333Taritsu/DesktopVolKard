@@ -7,6 +7,9 @@ export interface VocabWord {
   meaning: string
   example: string
   reviewCount: number
+  knownCount: number
+  mistakeCount: number
+  lastMistakeAt: number
   nextReviewAt: number
   mastery: Mastery
 }
@@ -21,12 +24,18 @@ const KNOWN_DELAYS = [24 * 60 * 60 * 1000, 3 * 24 * 60 * 60 * 1000, 7 * 24 * 60 
 
 export function applyReview(word: VocabWord, result: 'known' | 'fuzzy' | 'unknown', now = Date.now()): VocabWord {
   const reviewCount = word.reviewCount + 1
+  const knownCount = word.knownCount + (result === 'known' ? 1 : 0)
+  const mistakeCount = word.mistakeCount + (result === 'unknown' ? 1 : result === 'fuzzy' ? 0.5 : 0)
   const nextReviewAt = result === 'unknown'
     ? now + 60 * 1000
     : result === 'fuzzy'
       ? now + 10 * 60 * 1000
-      : now + KNOWN_DELAYS[Math.min(Math.max(reviewCount - 1, 0), KNOWN_DELAYS.length - 1)]
-  return { ...word, reviewCount, nextReviewAt, mastery: result }
+      : now + KNOWN_DELAYS[Math.min(Math.max(knownCount - 1, 0), KNOWN_DELAYS.length - 1)]
+  return { ...word, reviewCount, knownCount, mistakeCount, lastMistakeAt: result === 'known' ? word.lastMistakeAt : now, nextReviewAt, mastery: result }
+}
+
+export function rankMistakes(words: VocabWord[]): VocabWord[] {
+  return [...words].sort((a, b) => b.mistakeCount - a.mistakeCount || b.lastMistakeAt - a.lastMistakeAt || a.word.localeCompare(b.word))
 }
 
 export function selectNextWord(words: VocabWord[], currentId?: string, now = Date.now()): VocabWord | undefined {
@@ -36,6 +45,8 @@ export function selectNextWord(words: VocabWord[], currentId?: string, now = Dat
   const due = pool.filter((w) => w.nextReviewAt <= now)
   if (!due.length) return pool[Math.floor(Math.random() * pool.length)]
   return [...due].sort((a, b) => {
+    // Previously studied overdue words must not be starved by thousands of unseen words.
+    if (!!a.reviewCount !== !!b.reviewCount) return a.reviewCount ? -1 : 1
     if (a.nextReviewAt !== b.nextReviewAt) return a.nextReviewAt - b.nextReviewAt
     return a.reviewCount - b.reviewCount
   })[0]
